@@ -1,0 +1,13 @@
+{
+  "name": "AetherMemory",
+  "version": "1.0.0",
+  "description": "Memory Lifecycle Integrity in Autonomous Multi-Agent Systems — falsification-first architectural investigation",
+  "author": "Samir Baladi",
+  "orcid": "0009-0003-8903-0029",
+  "doi": "10.5281/zenodo.24372288",
+  "figshare": "10.6084/m9.figshare.35069155",
+  "license": "CC-BY-4.0",
+  "phase": 0,
+  "decision": "E_undetermined_interim",
+  "url": "https://aethermemory.netlify.app"
+}

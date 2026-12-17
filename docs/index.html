@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AetherMemory — Memory Lifecycle Integrity</title>
+    <meta name="description" content="Falsification-first investigation of persistent memory, knowledge validity, and forgetting in decentralized agent ecosystems.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+    <style>
+        /* الألوان المستوحاة من مصفوفة التغطية */
+        :root {
+            --bg-page: #ffffff;          /* الأبيض (خلفية عامة) */
+            --bg-cream: #faf8f2;         /* الكريمي / البيج (صفوف متناوبة) */
+            --text-black: #111111;       /* الأسود (نصوص وعناوين) */
+            --text-grey: #555555;        /* الرمادي (نصوص فرعية) */
+            --accent-orange: #b35c00;    /* البرتقالي المحروق / البني الذهبي */
+            --accent-gold: #d4a843;      /* الذهبي (للتأكيدات) */
+            --border-light: #e0e0e0;     /* حدود رمادية رفيعة */
+            
+            --serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+            --mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+            --maxw: 840px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-black);
+            font-family: var(--serif);
+            font-size: 18px;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: var(--accent-orange); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.2s; }
+        a:hover { color: var(--accent-gold); border-bottom-color: var(--accent-gold); }
+
+        /* Navbar */
+        .navbar {
+            border-bottom: 1px solid var(--border-light);
+            background: var(--bg-page);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-container {
+            max-width: var(--maxw);
+            margin: 0 auto;
+            padding: 1.15rem 1.5rem;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+        }
+        .logo { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; color: var(--text-black); text-decoration: none; border: none; }
+        .logo span { color: var(--accent-orange); }
+        .nav-links { display: flex; gap: 1.75rem; list-style: none; }
+        .nav-links a { font-family: var(--mono); font-size: 0.78rem; color: var(--text-grey); text-transform: uppercase; letter-spacing: 0.08em; border: none; }
+        .nav-links a:hover { color: var(--text-black); }
+        .nav-links a.active { color: var(--accent-orange); border-bottom: 2px solid var(--accent-orange); padding-bottom: 2px; }
+
+        main { max-width: var(--maxw); margin: 0 auto; padding: 3rem 1.5rem 4rem; }
+
+        /* Hero Section */
+        .hero { padding-bottom: 2.5rem; border-bottom: 1px solid var(--border-light); margin-bottom: 2.5rem; position: relative; }
+        .hero::before { content: ""; position: absolute; top: -3rem; left: 0; right: 0; height: 4px; background: var(--accent-orange); }
+        .hero .badge { font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-grey); margin-bottom: 1.25rem; display: block; }
+        .hero h1 { font-family: var(--serif); font-size: 2.6rem; font-weight: 700; line-height: 1.15; margin-bottom: 0.75rem; color: var(--text-black); }
+        .hero .subtitle { font-style: italic; font-size: 1.15rem; color: var(--text-grey); margin-bottom: 1rem; }
+        .hero p { color: var(--text-grey); font-size: 1rem; }
+
+        /* Sections & Typography */
+        section { margin-bottom: 2.5rem; }
+        section h3 { font-family: var(--mono); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent-orange); margin-bottom: 1rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border-light); }
+        p { margin-bottom: 1rem; }
+        blockquote { border-left: 4px solid var(--accent-orange); padding: 1rem; margin: 1.25rem 0; background: var(--bg-cream); font-style: italic; color: var(--text-black); }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin-bottom: 1rem; background: var(--bg-page); border: 1px solid var(--border-light); }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border-light); vertical-align: top; }
+        /* شريط العنوان البرتقالي المحروق */
+        th { font-family: var(--mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #ffffff; background: var(--accent-orange); }
+        /* الصفوف المتناوبة باللون الكريمي */
+        tr:nth-child(even) { background: var(--bg-cream); }
+
+        /* Lists */
+        ul { padding-inline-start: 1.4rem; margin-bottom: 1rem; }
+        li { margin: 0.3rem 0; }
+
+        /* Notes/Pills */
+        .note { border-left: 4px solid var(--accent-gold); padding: 1rem; background: var(--bg-cream); font-size: 0.95rem; color: var(--text-black); margin: 1.25rem 0; }
+        .pill { display: inline-block; font-family: var(--mono); font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 3px; border: 1px solid var(--border-light); background: var(--bg-cream); color: var(--text-grey); }
+        .pill.ok { color: #2e7d32; border-color: #a5d6a7; background: #e8f5e9; }
+        .pill.warn { color: var(--accent-orange); border-color: #ffe0b2; background: #fff3e0; }
+        .pill.bad { color: #c62828; border-color: #ffcdd2; background: #ffebee; }
+
+        /* Figures */
+        .figure-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 1.5rem 0; }
+        .figure-grid img { width: 100%; height: auto; border: 1px solid var(--border-light); background: var(--bg-page); }
+        .figure-grid .caption { font-size: 0.8rem; color: var(--text-grey); margin-top: 0.5rem; line-height: 1.4; }
+
+        /* Footer */
+        .footer { border-top: 2px solid var(--accent-orange); background: var(--bg-cream); color: var(--text-black); padding: 2.5rem 1.5rem 1rem; margin-top: 3rem; }
+        .footer-container { max-width: var(--maxw); margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+        .footer-brand h3 { font-family: var(--serif); font-size: 1.25rem; font-weight: 700; color: var(--accent-orange); margin-bottom: 0.5rem; }
+        .footer-brand p { font-size: 0.9rem; color: var(--text-grey); }
+        .footer-section h3 { font-family: var(--mono); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-black); margin-bottom: 0.75rem; }
+        .footer-section ul { list-style: none; padding: 0; }
+        .footer-section a { font-size: 0.9rem; color: var(--text-grey); border: none; }
+        .footer-section a:hover { color: var(--accent-orange); }
+        .footer-bottom { max-width: var(--maxw); margin: 0 auto; padding-top: 1rem; border-top: 1px solid var(--border-light); font-family: var(--mono); font-size: 0.72rem; color: var(--text-grey); text-transform: uppercase; }
+
+        @media (max-width: 680px) {
+            .nav-links { display: none; }
+            .hero h1 { font-size: 2rem; }
+            .footer-container { grid-template-columns: 1fr; gap: 1.5rem; }
+            .figure-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">🧠 <span>AetherMemory</span></a>
+            <ul class="nav-links">
+                <li><a href="index.html" class="active">Home</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="reports.html">Reports</a></li>
+                <li><a href="documentation.html">Documentation</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <div class="hero">
+            <span class="badge">Research Repository · v1.0.0 · Phase 2 Complete · Phase 4 (Undetermined)</span>
+            <h1>🧠 AetherMemory</h1>
+            <p class="subtitle">Memory Lifecycle Integrity in Autonomous Multi-Agent Systems</p>
+            <p><em>A Falsification-First Investigation of Persistent Memory, Knowledge Validity, and Forgetting in Decentralized Agent Ecosystems</em></p>
+        </div>
+
+        <section>
+            <h3>Status of this Repository</h3>
+            <blockquote>
+                <strong>Status: Architectural Investigation (Phase 0).</strong> This is a <strong>research repository</strong>, not a software repository. No implementation is planned unless the architectural investigation supports it.
+                <br><br>
+                <strong>Decision: (E) undetermined (interim).</strong> Confirmed by external independent review (Jonathan Rabe, 2026-11-19).
+            </blockquote>
+            <p><em>"AetherMemory is a candidate, not a result."</em></p>
+        </section>
+
+        <section>
+            <h3>Overview</h3>
+            <p><strong>AetherMemory</strong> is the <strong>twelfth project (candidate)</strong> of the Aether family. It investigates whether a genuine architectural gap exists between persistent knowledge management and the existing dimensions — particularly <strong>AetherGit</strong> (storage), <strong>AetherMesh</strong> (consistency), <strong>AetherPolicy</strong> (lifecycle policy), and <strong>AetherAudit</strong> (provenance).</p>
+            <p><strong>AetherMemory is not a replacement for AetherGit, AetherMesh, AetherPolicy, or AetherAudit.</strong> All remain dimensions or candidates with their own status.</p>
+            <p>The paper (v1.0.0) is published on Zenodo: <a href="https://doi.org/10.5281/zenodo.24372288">10.5281/zenodo.24372288</a>. Mirror on Figshare: <a href="https://doi.org/10.6084/m9.figshare.35069155">10.6084/m9.figshare.35069155</a>.</p>
+        </section>
+
+        <section>
+            <h3>Central Question</h3>
+            <blockquote>
+                How can persistent knowledge in autonomous multi-agent systems be managed across its complete lifecycle — acquisition, qualification, consolidation, persistence, retrieval, revision, and expiration — without reducing it to data storage or losing semantic integrity?
+            </blockquote>
+            <table>
+                <tr><th>Clause</th><th>Condition</th></tr>
+                <tr><td>(i) Not already covered by Git / Mesh / Policy / Audit</td><td>M-F1</td></tr>
+                <tr><td>(ii) Does not decompose into Git + Mesh + Policy + Audit</td><td>M-F2</td></tr>
+                <tr><td>(iii) No central memory authority required</td><td>M-F3</td></tr>
+                <tr><td>(iv) Observable benefit</td><td>M-F4</td></tr>
+            </table>
+        </section>
+
+        <section>
+            <h3>Seven Lifecycle Stages</h3>
+            <table>
+                <tr><th>#</th><th>Stage</th><th>Guiding Question</th></tr>
+                <tr><td>S1</td><td>Acquisition</td><td>How is knowledge acquired?</td></tr>
+                <tr><td>S2</td><td>Qualification</td><td>Is the source valid and trustworthy?</td></tr>
+                <tr><td>S3</td><td>Consolidation</td><td>How is duplicate or conflicting knowledge resolved?</td></tr>
+                <tr><td>S4</td><td>Persistence</td><td>How is knowledge preserved across sessions?</td></tr>
+                <tr><td>S5</td><td>Retrieval</td><td>How is knowledge retrieved by context and authority?</td></tr>
+                <tr><td>S6</td><td>Revision</td><td>How is knowledge updated or superseded?</td></tr>
+                <tr><td>S7</td><td>Expiration and Forgetting</td><td>How does knowledge expire or get forgotten?</td></tr>
+            </table>
+        </section>
+
+        <section>
+            <h3>Candidate Responsibilities</h3>
+            <table>
+                <tr><th>ID</th><th>Responsibility</th><th>Statement (Hypothesis)</th></tr>
+                <tr><td>M1</td><td>Memory Lifecycle Integrity</td><td>Preserving the integrity of knowledge from acquisition to expiration.</td></tr>
+                <tr><td>M2</td><td>Scope-Bounded Retrieval</td><td>Ensuring knowledge is only retrieved within its authorized scope.</td></tr>
+                <tr><td>M3</td><td>Temporal Validity</td><td>Ensuring knowledge is only used while it is valid.</td></tr>
+                <tr><td>M4</td><td>Provenance Tracking</td><td>Preserving the source and derivation chain of every knowledge unit.</td></tr>
+                <tr><td>M5</td><td>Forgetting Semantics</td><td>Distinguishing deletion (data removed) from forgetting (knowledge invalidated).</td></tr>
+            </table>
+        </section>
+
+        <section>
+            <h3>Failure Conditions (M-F1 to M-F4)</h3>
+            <table>
+                <tr><th>ID</th><th>Claim under test</th><th>Status</th></tr>
+                <tr><td>M-F1</td><td>Non-redundancy</td><td><span class="pill warn">Partial (Git + Mesh)</span></td></tr>
+                <tr><td>M-F2</td><td>Distinction from Git + Mesh + Policy + Audit</td><td><span class="pill warn">Partial; remainder = state layer</span></td></tr>
+                <tr><td>M-F3</td><td>Decentralizability</td><td><span class="pill warn">Partial; M3 open</span></td></tr>
+                <tr><td>M-F4</td><td>Observable benefit</td><td><span class="pill bad">Not executable at Phase 0</span></td></tr>
+            </table>
+        </section>
+
+        <section>
+            <h3>Decision (Phase 0)</h3>
+            <p><strong>AetherMemory is classified as (E) undetermined (interim).</strong></p>
+            <p>The evidence is insufficient to accept AetherMemory as an independent dimension, and insufficient to reject it.</p>
+            <div class="note">
+                <strong>"Undetermined" is not a failure.</strong> It states that the evidence is insufficient to decide, and names what is missing.
+            </div>
+        </section>
+
+        <section>
+            <h3>Independent Review</h3>
+            <p>Phase 2 of the investigation is <strong>complete</strong>. The independent reviewer, <strong>Jonathan Rabe</strong> (AI | ML Engineer, Angeles University Foundation), completed the review on <strong>2026-11-19</strong>.</p>
+            <p><strong>Recommendation:</strong> Keep the decision explicitly classified as (E) Undetermined (interim) while M-F1–M-F4 remain incomplete/untested and AetherPolicy and AetherAudit remain unresolved.</p>
+            <p><strong>Independence:</strong> Confirmed. Declared prior review of AetherHuman v2.0.0.</p>
+        </section>
+
+        <section>
+            <h3>Figures</h3>
+            <div class="figure-grid">
+                <div><img src="assets/Fig1_Twelve_Dimensions.png" alt="Fig1"><div class="caption">Fig 1 — The twelve dimensions of the Aether family, with AetherMemory as candidate #12</div></div>
+                <div><img src="assets/Fig2_Memory_Lifecycle.png" alt="Fig2"><div class="caption">Fig 2 — The AetherMemory lifecycle (seven stages)</div></div>
+                <div><img src="assets/Fig3_Memory_Responsibilities.png" alt="Fig3"><div class="caption">Fig 3 — Candidate architectural responsibilities (M1–M5)</div></div>
+                <div><img src="assets/Fig4_Boundaries.png" alt="Fig4"><div class="caption">Fig 4 — AetherMemory and its boundaries</div></div>
+                <div><img src="assets/Fig5_Falsification_Procedure.png" alt="Fig5"><div class="caption">Fig 5 — The falsification procedure (M-F1 to M-F4)</div></div>
+                <div><img src="assets/Fig6_Phase_Status.png" alt="Fig6"><div class="caption">Fig 6 — Phase status (Phase 0 in progress)</div></div>
+                <div><img src="assets/Fig7_Decision_Outcomes.png" alt="Fig7"><div class="caption">Fig 7 — The five decision outcomes (A / R / F / D / E)</div></div>
+                <div><img src="assets/Fig8_Overlap_Matrix.png" alt="Fig8"><div class="caption">Fig 8 — Coverage matrix: seven stages × existing dimensions</div></div>
+                <div><img src="assets/Fig9_Evaluation_Design.png" alt="Fig9"><div class="caption">Fig 9 — Evaluation design: scenarios × metrics × failure conditions</div></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <h3>AetherMemory</h3>
+                <p>Memory Lifecycle Integrity in Autonomous Multi-Agent Systems. A falsification-first investigation; the paper is a hypothesis, not a result.</p>
+                <p style="margin-top:1rem;font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.08em">Version 1.0.0 · November 2026</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="reports.html">Reports</a></li>
+                    <li><a href="documentation.html">Documentation</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Repositories</h3>
+                <ul>
+                    <li><a href="https://github.com/gitdeeper15/aethermemory">GitHub</a></li>
+                    <li><a href="https://gitlab.com/gitdeeper15/aethermemory">GitLab</a></li>
+                    <li><a href="https://codeberg.org/gitdeeper15/aethermemory">Codeberg</a></li>
+                    <li><a href="https://bitbucket.org/gitdeeper15/aethermemory">Bitbucket</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Resources</h3>
+                <ul>
+                    <li><a href="https://doi.org/10.5281/zenodo.24372288">Zenodo DOI (v1.0.0)</a></li>
+                    <li><a href="https://doi.org/10.6084/m9.figshare.35069155">Figshare DOI</a></li>
+                    <li><a href="https://orcid.org/0009-0003-8903-0029">ORCID</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 AetherMemory | Samir Baladi | CC-BY-4.0</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AetherMemory — Dashboard</title>
+    <meta name="description" content="Phase status, falsification conditions (M-F1 to M-F4), propositions, and open questions for AetherMemory.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+    <style>
+        :root {
+            --bg-page: #ffffff;
+            --bg-cream: #faf8f2;
+            --text-black: #111111;
+            --text-grey: #555555;
+            --accent-orange: #b35c00;
+            --accent-gold: #d4a843;
+            --border-light: #e0e0e0;
+            --serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+            --mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+            --maxw: 840px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--bg-page); color: var(--text-black); font-family: var(--serif); font-size: 18px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+        a { color: var(--accent-orange); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.2s; }
+        a:hover { color: var(--accent-gold); border-bottom-color: var(--accent-gold); }
+        
+        .navbar { border-bottom: 1px solid var(--border-light); background: var(--bg-page); position: sticky; top: 0; z-index: 100; }
+        .nav-container { max-width: var(--maxw); margin: 0 auto; padding: 1.15rem 1.5rem; display: flex; align-items: baseline; justify-content: space-between; }
+        .logo { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; color: var(--text-black); text-decoration: none; border: none; }
+        .logo span { color: var(--accent-orange); }
+        .nav-links { display: flex; gap: 1.75rem; list-style: none; }
+        .nav-links a { font-family: var(--mono); font-size: 0.78rem; color: var(--text-grey); text-transform: uppercase; letter-spacing: 0.08em; border: none; }
+        .nav-links a:hover { color: var(--text-black); }
+        .nav-links a.active { color: var(--accent-orange); border-bottom: 2px solid var(--accent-orange); padding-bottom: 2px; }
+
+        main { max-width: var(--maxw); margin: 0 auto; padding: 3rem 1.5rem 4rem; }
+        .hero { padding-bottom: 2.5rem; border-bottom: 1px solid var(--border-light); margin-bottom: 2.5rem; }
+        .hero .badge { font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-grey); margin-bottom: 1.25rem; display: block; }
+        .hero h1 { font-family: var(--serif); font-size: 2.6rem; font-weight: 700; line-height: 1.15; margin-bottom: 0.75rem; color: var(--text-black); }
+        .hero .subtitle { font-style: italic; font-size: 1.15rem; color: var(--text-grey); margin-bottom: 1rem; }
+        .hero p { color: var(--text-grey); font-size: 1rem; }
+        
+        section { margin-bottom: 2.5rem; }
+        section h3 { font-family: var(--mono); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent-orange); margin-bottom: 1rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border-light); }
+        
+        table { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin-bottom: 1rem; background: var(--bg-page); border: 1px solid var(--border-light); }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border-light); vertical-align: top; }
+        th { font-family: var(--mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #ffffff; background: var(--accent-orange); }
+        tr:nth-child(even) { background: var(--bg-cream); }
+
+        .pill { display: inline-block; font-family: var(--mono); font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 3px; border: 1px solid var(--border-light); background: var(--bg-cream); color: var(--text-grey); }
+        .pill.ok { color: #2e7d32; border-color: #a5d6a7; background: #e8f5e9; }
+        .pill.warn { color: var(--accent-orange); border-color: #ffe0b2; background: #fff3e0; }
+        .pill.bad { color: #c62828; border-color: #ffcdd2; background: #ffebee; }
+        
+        .note { border-left: 4px solid var(--accent-gold); padding: 1rem; background: var(--bg-cream); font-size: 0.95rem; color: var(--text-black); margin: 1.25rem 0; }
+
+        /* Progress Grid for Phases */
+        .progress-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.6rem; margin: 1rem 0; }
+        .phase { border: 1px solid var(--border-light); border-radius: 5px; padding: 0.6rem 0.5rem; text-align: center; background: var(--bg-page); }
+        .phase .n { font-family: var(--mono); font-size: 0.7rem; color: var(--text-grey); font-weight: 700; }
+        .phase .s { font-size: 1.4rem; line-height: 1.2; margin-top: 0.2rem; }
+        .phase.done { border-color: #a5d6a7; background: #e8f5e9; }
+        .phase.inter { border-color: #ffe0b2; background: #fff3e0; }
+        .phase.todo { border-color: var(--border-light); background: var(--bg-page); }
+
+        .footer { border-top: 2px solid var(--accent-orange); background: var(--bg-cream); color: var(--text-black); padding: 2.5rem 1.5rem 1rem; margin-top: 3rem; }
+        .footer-container { max-width: var(--maxw); margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+        .footer-brand h3 { font-family: var(--serif); font-size: 1.25rem; font-weight: 700; color: var(--accent-orange); margin-bottom: 0.5rem; }
+        .footer-brand p { font-size: 0.9rem; color: var(--text-grey); }
+        .footer-section h3 { font-family: var(--mono); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-black); margin-bottom: 0.75rem; }
+        .footer-section ul { list-style: none; padding: 0; }
+        .footer-section a { font-size: 0.9rem; color: var(--text-grey); border: none; }
+        .footer-section a:hover { color: var(--accent-orange); }
+        .footer-bottom { max-width: var(--maxw); margin: 0 auto; padding-top: 1rem; border-top: 1px solid var(--border-light); font-family: var(--mono); font-size: 0.72rem; color: var(--text-grey); text-transform: uppercase; }
+        
+        @media (max-width: 680px) {
+            .nav-links { display: none; }
+            .hero h1 { font-size: 2rem; }
+            .footer-container { grid-template-columns: 1fr; gap: 1.5rem; }
+            .progress-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">🧠 <span>AetherMemory</span></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html" class="active">Dashboard</a></li>
+                <li><a href="reports.html">Reports</a></li>
+                <li><a href="documentation.html">Documentation</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <div class="hero">
+            <span class="badge">Dashboard · Phase 2 Complete · Phase 4 (Interim) · v1.0.0</span>
+            <h1>📊 Research Dashboard</h1>
+            <p class="subtitle">Falsification state of AetherMemory</p>
+            <p>Snapshot of the candidate's phase status, falsification conditions, and open questions. Figures are reported from the architectural investigation; none is derived from an executed experiment.</p>
+        </div>
+
+        <section>
+            <h3>Phase Status</h3>
+            <div class="progress-grid">
+                <div class="phase done"><div class="n">0</div><div class="s">✅</div></div>
+                <div class="phase done"><div class="n">1</div><div class="s">✅</div></div>
+                <div class="phase done"><div class="n">2</div><div class="s">✅</div></div>
+                <div class="phase done"><div class="n">3</div><div class="s">✅</div></div>
+                <div class="phase inter"><div class="n">4</div><div class="s">⚠️</div></div>
+                <div class="phase todo"><div class="n">5</div><div class="s">❌</div></div>
+                <div class="phase todo"><div class="n">6</div><div class="s">❌</div></div>
+            </div>
+            <p style="font-size:.9rem;color:var(--text-grey);margin-top:.75rem">
+                Phases 5 (Specification) and 6 (Implementation) are <strong>not permitted</strong> until Phase 4 is positive. Phase 2 (Independent Review) is <strong>Complete</strong> (signed by Jonathan Rabe).
+            </p>
+        </section>
+
+        <section>
+            <h3>Failure Conditions (M-F1 → M-F4)</h3>
+            <table>
+                <tr><th>ID</th><th>Claim under test</th><th>Status</th></tr>
+                <tr><td>M-F1</td><td>Non-redundancy</td><td><span class="pill warn">Partial (Git + Mesh)</span></td></tr>
+                <tr><td>M-F2</td><td>Distinction from Git + Mesh + Policy + Audit</td><td><span class="pill warn">Partial; remainder = state layer</span></td></tr>
+                <tr><td>M-F3</td><td>Decentralizability</td><td><span class="pill warn">Partial; M3 open</span></td></tr>
+                <tr><td>M-F4</td><td>Observable benefit</td><td><span class="pill bad">Not executable at Phase 0</span></td></tr>
+            </table>
+            <div class="note">
+                "Partial" is weaker than "confirmed". "Not executable" is not a pass. The decision rule requires <em>all four</em> to be tested with none falsified and M-F4 supported by measured results.
+            </div>
+        </section>
+
+        <section>
+            <h3>Propositions</h3>
+            <table>
+                <tr><th>#</th><th>Proposition</th><th>Status</th></tr>
+                <tr><td>P1</td><td>Determinism of forgetting</td><td>Proof sketch (not machine-checked)</td></tr>
+                <tr><td>P2</td><td>Irreducible distinction between deletion and forgetting</td><td>Proof sketch (not machine-checked)</td></tr>
+            </table>
+        </section>
+
+        <section>
+            <h3>Open Questions</h3>
+            <table>
+                <tr><th>#</th><th>Question</th></tr>
+                <tr><td>Q1</td><td>Is lifecycle integrity a property of the seven stages taken together, or of each stage separately?</td></tr>
+                <tr><td>Q2</td><td>Can "forgetting" be expressed as a policy in AetherGovern, or does it require a new primitive?</td></tr>
+                <tr><td>Q3</td><td>Can "provenance" be expressed as an audit record in AetherAudit, or does it require a new primitive?</td></tr>
+                <tr><td>Q4</td><td>Can "scope-bounded retrieval" be expressed as an authorization decision in AetherGovern?</td></tr>
+                <tr><td>Q5</td><td>Does the structural dependency on AetherPolicy and AetherAudit undermine the independence of AetherMemory?</td></tr>
+                <tr><td>Q6</td><td>Is "staleness" a failure mode of storage, of consistency, or of memory lifecycle?</td></tr>
+                <tr><td>Q7</td><td>What is the minimal interface between AetherMemory and AetherGit?</td></tr>
+                <tr><td>Q8</td><td>What is the minimal interface between AetherMemory and AetherMesh?</td></tr>
+                <tr><td>Q9</td><td>What is the minimal interface between AetherMemory and AetherPolicy?</td></tr>
+                <tr><td>Q10</td><td>What is the minimal interface between AetherMemory and AetherAudit?</td></tr>
+            </table>
+        </section>
+
+        <section>
+            <h3>Decision</h3>
+            <div class="note">
+                <strong>(E) Undetermined (interim).</strong> Insufficient to accept — M-F1, M-F2, M-F3 are only partial. M-F4 is not executable. No implementation or experiment has been run. Structural dependency on AetherPolicy and AetherAudit. Insufficient to reject — no failure condition falsified, the lifecycle integrity question is coherent, the boundary map is drawable.
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <h3>AetherMemory</h3>
+                <p>Memory Lifecycle Integrity in Autonomous Multi-Agent Systems. A falsification-first investigation; the paper is a hypothesis, not a result.</p>
+                <p style="margin-top:1rem;font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.08em">Version 1.0.0 · November 2026</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="reports.html">Reports</a></li>
+                    <li><a href="documentation.html">Documentation</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Repositories</h3>
+                <ul>
+                    <li><a href="https://github.com/gitdeeper15/aethermemory">GitHub</a></li>
+                    <li><a href="https://gitlab.com/gitdeeper15/aethermemory">GitLab</a></li>
+                    <li><a href="https://codeberg.org/gitdeeper15/aethermemory">Codeberg</a></li>
+                    <li><a href="https://bitbucket.org/gitdeeper15/aethermemory">Bitbucket</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Resources</h3>
+                <ul>
+                    <li><a href="https://doi.org/10.5281/zenodo.24372288">Zenodo DOI</a></li>
+                    <li><a href="https://doi.org/10.6084/m9.figshare.35069155">Figshare DOI</a></li>
+                    <li><a href="https://orcid.org/0009-0003-8903-0029">ORCID</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 AetherMemory | Samir Baladi | CC-BY-4.0</p>
+        </div>
+    </footer>
+</body>
+</html>
