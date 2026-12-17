@@ -417,7 +417,8 @@ Interdisciplinary AI Researcher, Ronin Institute / Rite of Renaissance
 | **GitLab** | [gitlab.com/gitdeeper15/aethermemory](https://gitlab.com/gitdeeper15/aethermemory) |
 | **Codeberg** | [codeberg.org/gitdeeper15/aethermemory](https://codeberg.org/gitdeeper15/aethermemory) |
 | **Bitbucket** | [bitbucket.org/gitdeeper15/aethermemory](https://bitbucket.org/gitdeeper15/aethermemory) |
-| **Website** | [aethermemory.netlify.app](https://aethermemory.netlify.app) |
+| **Website (primary)** | [gitdeeper15.github.io/aethermemory](https://gitdeeper15.github.io/aethermemory/) |
+| **Website (backup)** | [aethermemory.netlify.app](https://aethermemory.netlify.app/) |
 | **Zenodo (v1.0.0, current)** | [10.5281/zenodo.24372288](https://doi.org/10.5281/zenodo.24372288) |
 | **Figshare (mirror)** | [10.6084/m9.figshare.35069155](https://doi.org/10.6084/m9.figshare.35069155) |
 
